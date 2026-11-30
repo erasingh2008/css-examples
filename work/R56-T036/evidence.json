@@ -6,7 +6,7 @@
     "chromium": "159.0.8154.6"
   },
   "inputs": {
-    "url": "http://127.0.0.1:57892/font-features/font-kerning.html",
+    "url": "http://127.0.0.1:57927/font-features/font-kerning.html",
     "anchors": [
       "#code1",
       "#demo1_control",
