@@ -58,7 +58,16 @@ async function run() {
       node: process.version,
       chromium: browser.version(),
     },
-    baseline: "Before edits, font-kerning.html had no @supports or CSS.supports fallback; controls remained enabled even if font-kerning or font-feature-settings were unsupported.",
+    inputs: {
+      url: `${baseUrl}/font-features/font-kerning.html`,
+      anchors: ["#code1", "#demo1_control", "#code2", "#demo2_control", "#reset"],
+      code1Edit: '<div class="container container1"><p>Testing Kerning</p></div>',
+      code2Edit: '<div class="container container2"><p>Testing Kern</p></div>',
+      unsupportedStub: "CSS.supports('font-kerning'|'font-feature-settings') -> false",
+    },
+    baseline: {
+      observedBeforeEdits: "No @supports rules or CSS.supports checks; #demo1_control and #demo2_control stayed enabled with no fallback message even when unsupported.",
+    },
     checks: {},
   };
 
@@ -94,14 +103,23 @@ async function run() {
     const toggledFeat = await page.$eval(".section2 .container2 p", (el) => getComputedStyle(el).fontFeatureSettings);
     assert.match(toggledFeat, /"kern"\s+0/, "Expected font-feature-settings to become '\"kern\" 0' when unchecked");
 
+    await page.fill("#code1", '<div class="container container1"><p>Testing Kerning</p></div>');
+    await page.fill("#code2", '<div class="container container2"><p>Testing Kern</p></div>');
+    const editedCode1 = await page.textContent(".section1 .container1 p");
+    const editedCode2 = await page.textContent(".section2 .container2 p");
+    assert.equal(editedCode1, "Testing Kerning", "Expected #code1 input to update .section1");
+    assert.equal(editedCode2, "Testing Kern", "Expected #code2 input to update .section2");
+
     await page.click("#reset");
     const resetKerning = await page.$eval(".section1 .container1 p", (el) => getComputedStyle(el).fontKerning);
+    const resetText1 = await page.textContent(".section1 .container1 p");
     assert.equal(resetKerning, "normal", "Expected #reset to restore font-kerning: normal");
+    assert.equal(resetText1, "Puffy Pangolins", "Expected #reset to restore #code1 text");
 
     await page.screenshot({ path: path.join(workDir, "supported.png"), fullPage: true });
     results.checks.featurePresent = {
-      expected: "Controls enabled; font-kerning toggles normal/none; font-feature-settings toggles kern 1/0; reset restores",
-      actual: { initialKerning, toggledKerning, initialFeat, toggledFeat, resetKerning },
+      expected: "Controls enabled; font-kerning toggles normal/none; font-feature-settings toggles kern 1/0; #code1/#code2 live-update; reset restores",
+      actual: { initialKerning, toggledKerning, initialFeat, toggledFeat, editedCode1, editedCode2, resetKerning, resetText1 },
       passed: true,
     };
     await supportedContext.close();
