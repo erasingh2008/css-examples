@@ -55,7 +55,15 @@ async function run() {
       node: process.version,
       chromium: browser.version(),
     },
-    baseline: "cards.html already renders equal-height cards with bottom-aligned footers and working #code/#reset controls.",
+    inputs: {
+      url: `${baseUrl}/flexbox/use-cases/cards.html`,
+      anchors: ["#code", "#reset"],
+      cssEdit: ".card { display: flex; flex-direction: column; }\n.card .content { flex: 0 0 auto; }",
+      htmlEdit: "<div class=\"cards\"><div class=\"card\"><div class=\"content\"><p>Single card only.</p></div><footer>Solo Footer</footer></div></div>",
+    },
+    baseline: {
+      observed: "cards.html already renders equal-height cards with bottom-aligned footers and working #code/#reset controls.",
+    },
     checks: {},
   };
 
@@ -109,14 +117,24 @@ async function run() {
     );
     await page.screenshot({ path: path.join(workDir, "edited.png"), fullPage: true });
 
+    // Edit #code (playable-html) to inject a single card
+    await page.fill("#code", "<div class=\"cards\"><div class=\"card\"><div class=\"content\"><p>Single card only.</p></div><footer>Solo Footer</footer></div></div>");
+    const htmlEditCount = await page.evaluate(() =>
+      document.querySelectorAll("section .card").length,
+    );
+    assert.equal(htmlEditCount, 1, "Expected #code HTML edit to render exactly 1 card");
+    await page.screenshot({ path: path.join(workDir, "html-edited.png"), fullPage: true });
+
     // Click #reset to restore
     await page.click("#reset");
     const resetMetrics = await page.evaluate(() => {
       const footers = [...document.querySelectorAll("section .card footer")];
       return {
+        cardCount: document.querySelectorAll("section .card").length,
         footerBottoms: footers.map((f) => Math.round(f.getBoundingClientRect().bottom)),
       };
     });
+    assert.equal(resetMetrics.cardCount, 2, "Expected #reset to restore 2 cards");
     assert.equal(
       resetMetrics.footerBottoms[0],
       resetMetrics.footerBottoms[1],
@@ -124,7 +142,7 @@ async function run() {
     );
 
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join("; ")}`);
-    results.checks = { initialMetrics, editedMetrics, resetMetrics, passed: true };
+    results.checks = { initialMetrics, editedMetrics, htmlEditCount, resetMetrics, passed: true };
     fs.writeFileSync(path.join(workDir, "evidence.json"), JSON.stringify(results, null, 2));
     console.log("R56-T037 PASS");
     await context.close();

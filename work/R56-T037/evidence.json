@@ -5,7 +5,18 @@
     "node": "v26.13.1",
     "chromium": "159.0.8154.6"
   },
-  "baseline": "cards.html already renders equal-height cards with bottom-aligned footers and working #code/#reset controls.",
+  "inputs": {
+    "url": "http://127.0.0.1:57905/flexbox/use-cases/cards.html",
+    "anchors": [
+      "#code",
+      "#reset"
+    ],
+    "cssEdit": ".card { display: flex; flex-direction: column; }\n.card .content { flex: 0 0 auto; }",
+    "htmlEdit": "<div class=\"cards\"><div class=\"card\"><div class=\"content\"><p>Single card only.</p></div><footer>Solo Footer</footer></div></div>"
+  },
+  "baseline": {
+    "observed": "cards.html already renders equal-height cards with bottom-aligned footers and working #code/#reset controls."
+  },
   "checks": {
     "initialMetrics": {
       "cardCount": 2,
@@ -26,10 +37,12 @@
         353
       ]
     },
+    "htmlEditCount": 1,
     "resetMetrics": {
+      "cardCount": 2,
       "footerBottoms": [
-        223,
-        223
+        353,
+        353
       ]
     },
     "passed": true
