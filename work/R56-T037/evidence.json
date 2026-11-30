@@ -1,0 +1,37 @@
+{
+  "task": "R56-T037",
+  "page": "flexbox/use-cases/cards.html",
+  "toolVersions": {
+    "node": "v26.13.1",
+    "chromium": "159.0.8154.6"
+  },
+  "baseline": "cards.html already renders equal-height cards with bottom-aligned footers and working #code/#reset controls.",
+  "checks": {
+    "initialMetrics": {
+      "cardCount": 2,
+      "cardHeights": [
+        324,
+        324
+      ],
+      "footerBottoms": [
+        353,
+        353
+      ],
+      "cardDisplay": "flex",
+      "contentFlexGrow": "1"
+    },
+    "editedMetrics": {
+      "footerBottoms": [
+        177,
+        353
+      ]
+    },
+    "resetMetrics": {
+      "footerBottoms": [
+        223,
+        223
+      ]
+    },
+    "passed": true
+  }
+}
