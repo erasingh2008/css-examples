@@ -1,0 +1,32 @@
+{
+  "task": "R56-T036",
+  "page": "font-features/font-kerning.html",
+  "toolVersions": {
+    "node": "v26.13.1",
+    "chromium": "159.0.8154.6"
+  },
+  "baseline": "Before edits, font-kerning.html had no @supports or CSS.supports fallback; controls remained enabled even if font-kerning or font-feature-settings were unsupported.",
+  "checks": {
+    "featurePresent": {
+      "expected": "Controls enabled; font-kerning toggles normal/none; font-feature-settings toggles kern 1/0; reset restores",
+      "actual": {
+        "initialKerning": "normal",
+        "toggledKerning": "none",
+        "initialFeat": "\"kern\"",
+        "toggledFeat": "\"kern\" 0",
+        "resetKerning": "normal"
+      },
+      "passed": true
+    },
+    "featureAbsent": {
+      "expected": "Controls disabled and explicit fallback text shown when CSS.supports returns false",
+      "actual": {
+        "d1Disabled": true,
+        "d2Disabled": true,
+        "d1SupportText": "Unsupported: font-kerning is not supported in this browser; kerning toggle is disabled.",
+        "d2SupportText": "Unsupported: font-feature-settings (\"kern\") is not supported in this browser; kerning toggle is disabled."
+      },
+      "passed": true
+    }
+  }
+}
