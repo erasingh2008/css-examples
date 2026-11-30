@@ -6,7 +6,7 @@
     "chromium": "159.0.8154.6"
   },
   "inputs": {
-    "url": "http://127.0.0.1:57905/flexbox/use-cases/cards.html",
+    "url": "http://127.0.0.1:57933/flexbox/use-cases/cards.html",
     "anchors": [
       "#code",
       "#reset"
