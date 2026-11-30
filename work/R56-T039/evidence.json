@@ -1,0 +1,56 @@
+{
+  "task": "R56-T039",
+  "page": "flexbox/order/order.html",
+  "toolVersions": {
+    "node": "v26.13.1",
+    "chromium": "159.0.8154.6"
+  },
+  "baseline": "order.html is a non-animated static flexbox order demo with yellow :focus styling on .box a.",
+  "checks": {
+    "desktop": {
+      "layout": {
+        "reducedMotionMatches": true,
+        "animationCount": 0,
+        "display": "flex",
+        "flexDirection": "row",
+        "visualOrder": [
+          "3",
+          "5",
+          "1",
+          "2",
+          "4"
+        ]
+      },
+      "focusCheck": {
+        "tag": "A",
+        "text": "1",
+        "backgroundColor": "rgb(255, 255, 0)",
+        "color": "rgb(0, 0, 0)",
+        "visibleSize": true
+      }
+    },
+    "mobile": {
+      "layout": {
+        "reducedMotionMatches": true,
+        "animationCount": 0,
+        "display": "flex",
+        "flexDirection": "row",
+        "visualOrder": [
+          "3",
+          "5",
+          "1",
+          "2",
+          "4"
+        ]
+      },
+      "focusCheck": {
+        "tag": "A",
+        "text": "1",
+        "backgroundColor": "rgb(255, 255, 0)",
+        "color": "rgb(0, 0, 0)",
+        "visibleSize": true
+      }
+    },
+    "passed": true
+  }
+}
