@@ -77,31 +77,42 @@ async function testViewport(browser, baseUrl, viewport, label) {
   assert.equal(layout.flexDirection, "row", `${label}: expected .box flex-direction row`);
   assert.deepEqual(layout.visualOrder, ["3", "5", "1", "2", "4"], `${label}: unexpected visual flex order`);
 
-  // Tab to first link and verify visible focus indicator
-  await page.keyboard.press("Tab");
-  const focusCheck = await page.evaluate(() => {
-    const active = document.activeElement;
-    const cs = getComputedStyle(active);
-    const rect = active.getBoundingClientRect();
-    return {
-      tag: active.tagName,
-      text: active.textContent.trim(),
-      backgroundColor: cs.backgroundColor,
-      color: cs.color,
-      visibleSize: rect.width > 0 && rect.height > 0,
-    };
-  });
+  // Tab through all 5 links — verify yellow :focus indicator on each
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press("Tab");
+    const fc = await page.evaluate(() => {
+      const active = document.activeElement;
+      const cs = getComputedStyle(active);
+      return {
+        tag: active.tagName,
+        backgroundColor: cs.backgroundColor,
+        visibleSize: active.getBoundingClientRect().width > 0 && active.getBoundingClientRect().height > 0,
+      };
+    });
+    assert.equal(fc.tag, "A", `${label}: link ${i + 1} should be focused after ${i + 1} Tab(s)`);
+    assert.equal(fc.backgroundColor, "rgb(255, 255, 0)", `${label}: link ${i + 1} should have yellow focus background`);
+    assert.equal(fc.visibleSize, true, `${label}: link ${i + 1} must have non-zero size`);
+  }
 
-  assert.equal(focusCheck.tag, "A", `${label}: expected first Tab to focus link`);
-  assert.equal(focusCheck.backgroundColor, "rgb(255, 255, 0)", `${label}: expected yellow focus background`);
-  assert.equal(focusCheck.visibleSize, true, `${label}: expected focused link to have non-zero size`);
+  // Continue tabbing to reach #code (first textarea) — verify it is reachable and visible
+  await page.keyboard.press("Tab");
+  const codeTextareaFocus = await page.evaluate(() => ({
+    tag: document.activeElement.tagName,
+    id: document.activeElement.id,
+    hasSize: document.activeElement.getBoundingClientRect().width > 0,
+  }));
+  assert.ok(
+    codeTextareaFocus.tag === "TEXTAREA" || codeTextareaFocus.tag === "INPUT",
+    `${label}: expected Tab after links to reach a textarea/input (got ${codeTextareaFocus.tag}#${codeTextareaFocus.id})`,
+  );
+  assert.equal(codeTextareaFocus.hasSize, true, `${label}: #code textarea/input must have non-zero width`);
 
   await page.screenshot({ path: path.join(workDir, `${label}.png`), fullPage: true });
   await page.click("#reset");
   assert.equal(pageErrors.length, 0, `${label}: unexpected page errors: ${pageErrors.join("; ")}`);
 
   await context.close();
-  return { layout, focusCheck };
+  return { layout, linkFocusTested: 5, codeTextareaFocus };
 }
 
 async function run() {
@@ -120,7 +131,14 @@ async function run() {
         node: process.version,
         chromium: browser.version(),
       },
-      baseline: "order.html is a non-animated static flexbox order demo with yellow :focus styling on .box a.",
+      inputs: {
+        anchors: ["#code", "#reset"],
+        viewports: ["1280x800 (desktop)", "375x812 (mobile)"],
+        reducedMotion: "emulated via Playwright context reducedMotion:'reduce'",
+      },
+      baseline: {
+        observed: "order.html is a non-animated static flexbox order demo with yellow :focus styling on .box > * a. The .box has width:500px so it overflows at 375px—this is intentional upstream behaviour; no motion is present.",
+      },
       checks: { desktop, mobile, passed: true },
     };
     fs.writeFileSync(path.join(workDir, "evidence.json"), JSON.stringify(results, null, 2));
